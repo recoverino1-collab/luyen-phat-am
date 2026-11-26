@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luyện phát âm HSK 1</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phát âm">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+/* Trang luyện phát âm tiếng Trung đặt ngoài claude.ai để dùng được micro trên iPhone (người dùng duyệt 26/11/2026).
+   Cùng tông tím sáng với Day Dreams; không dùng sticker BT21 vì trang này công khai. */
+:root { color-scheme: light; --bg: #f1e8f6; --dot: #ddcdec; --win: #fffaf1; --bar: #d3c1f4; --ink: #3d3450; --muted: #6c6182; --accent: #8a70d6; --soft: #ebe2fb; --ok: #3b7d52; --okbg: #e2f2e6; --bad: #a9364c; --badbg: #fbe0e6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg) radial-gradient(var(--dot) 1.4px, transparent 1.4px) 0 0 / 22px 22px; color: var(--ink); font: 16px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom)); }
+.page { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+h1 { margin: 0; font-size: 22px; font-weight: 800; }
+.sub { margin: 0; color: var(--muted); font-size: 14px; }
+.win { background: var(--win); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--bar); overflow: hidden; }
+.bar { background: var(--bar); border-bottom: 2px solid var(--ink); padding: 6px 12px; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+.body { padding: 14px; display: grid; gap: 12px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button, .btn { min-height: 46px; border: 2px solid var(--ink); border-radius: 999px; background: var(--win); color: var(--ink); font: inherit; font-weight: 700; font-size: 15px; padding: 0 16px; cursor: pointer; }
+.seg button.on { background: var(--accent); color: #fff; }
+.btn.go { background: var(--accent); color: #fff; }
+.btn.alt { background: var(--bar); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.target { text-align: center; display: grid; gap: 2px; padding: 6px 0; }
+.hz { font-size: 56px; line-height: 1.15; font-weight: 700; font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; word-break: keep-all; }
+.hz.long { font-size: 34px; }
+.py { font-size: 20px; color: var(--accent); font-weight: 600; }
+.vi { color: var(--muted); }
+.marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 34px; font-weight: 700; font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+.marks span { border-radius: 8px; padding: 0 6px; }
+.marks .ok { background: var(--okbg); color: var(--ok); }
+.marks .bad { background: var(--badbg); color: var(--bad); }
+.result { border: 2px dashed var(--ink); border-radius: 12px; padding: 10px; display: grid; gap: 6px; text-align: center; }
+.msg { min-height: 1.4em; text-align: center; font-size: 14.5px; color: var(--muted); margin: 0; }
+.msg.bad { color: var(--bad); font-weight: 600; }
+.msg.live { color: var(--accent); font-weight: 700; }
+audio { width: 100%; }
+.note { font-size: 13.5px; color: var(--muted); margin: 0; }
+.chip { display: inline-block; border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 10px; font-size: 13px; font-weight: 600; background: var(--soft); }
+details { border: 2px solid var(--ink); border-radius: 12px; background: var(--soft); }
+summary { cursor: pointer; padding: 8px 12px; font-weight: 700; font-size: 14.5px; }
+details > div { padding: 0 14px 12px; display: grid; gap: 6px; font-size: 14px; }
+ol { margin: 0; padding-left: 20px; }
+footer { text-align: center; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Luyện phát âm HSK 1</h1>
+    <p class="sub">Nghe mẫu, đọc to để máy chấm, ghi giọng mình để nghe lại.</p>
+  </header>
+
+  <div class="seg" role="group" aria-label="Luyện gì">
+    <button type="button" data-mode="tu">300 từ</button>
+    <button type="button" data-mode="cau">30 câu</button>
+  </div>
+
+  <section class="win">
+    <div class="bar"><span id="pos"></span><span id="best"></span></div>
+    <div class="body">
+      <div class="target"><div class="hz" id="hz"></div><div class="py" id="py"></div><div class="vi" id="vi"></div></div>
+      <div class="row">
+        <button type="button" class="btn" id="b-say">🔊 Nghe mẫu</button>
+        <button type="button" class="btn" id="b-slow">🐢 Nghe chậm</button>
+      </div>
+      <div class="row"><button type="button" class="btn go" id="b-mic">🎤 Bấm nói để chấm</button></div>
+      <p class="msg" id="m-mic" role="status" aria-live="polite"></p>
+      <div class="result" id="res" hidden></div>
+      <div class="row"><button type="button" class="btn alt" id="b-rec">⏺ Ghi âm giọng mình</button></div>
+      <p class="msg" id="m-rec" role="status" aria-live="polite"></p>
+      <div id="playback" hidden>
+        <div class="row"><button type="button" class="btn" id="b-ab">🔁 Nghe mẫu rồi nghe mình</button></div>
+        <audio id="mine" controls playsinline preload="auto"></audio>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="b-prev">← Trước</button>
+        <button type="button" class="btn" id="b-rand">Ngẫu nhiên</button>
+        <button type="button" class="btn" id="b-next">Tiếp →</button>
+      </div>
+    </div>
+  </section>
+
+  <details>
+    <summary>Máy báo chặn micro hoặc không chấm được?</summary>
+    <div>
+      <ol>
+        <li>Lần đầu bấm, iPhone hỏi quyền micro và nhận giọng nói: bấm Cho phép.</li>
+        <li>Đã lỡ bấm Không cho phép: Cài đặt → Ứng dụng → Safari → Micrô → chọn Hỏi hoặc Cho phép, rồi tải lại trang.</li>
+        <li>Chấm cần Siri và Đọc chính tả: Cài đặt → Cài đặt chung → Bàn phím → bật Đọc chính tả.</li>
+      </ol>
+      <p class="note">Máy nghe có thể tự đổi lời bạn thành từ gần giống, nên điểm chỉ để tham khảo, nhất là thanh điệu. Giọng mẫu là giọng máy thu sẵn. Bản ghi chỉ nằm trong máy, tải lại trang là mất.</p>
+    </div>
+  </details>
+
+  <footer>Từ vựng HSK 3.0 cấp 1. Giọng mẫu: Microsoft Edge (zh-CN Xiaoxiao).</footer>
+</div>
+
+<script>
+const D = {"words":[{"hz":"爱","py":"ài","vi":"yêu; thích"},{"hz":"八","py":"bā","vi":"số tám (8)"},{"hz":"爸爸","py":"bà ba","vi":"bố, ba"},{"hz":"吧","py":"ba","vi":"nhé, đi (cuối câu: đề nghị hoặc đoán chừng)"},{"hz":"白天","py":"bái tiān","vi":"ban ngày"},{"hz":"百","py":"bǎi","vi":"trăm"},{"hz":"半","py":"bàn","vi":"một nửa; rưỡi"},{"hz":"包子","py":"bāo zi","vi":"bánh bao"},{"hz":"杯子","py":"bēi zi","vi":"cốc, ly"},{"hz":"本","py":"běn","vi":"quyển (lượng từ cho sách)"},{"hz":"边","py":"biān","vi":"bên, phía"},{"hz":"病","py":"bìng","vi":"bệnh; ốm"},{"hz":"不","py":"bù","vi":"không"},{"hz":"不客气","py":"bú kè qi","vi":"đừng khách sáo, không có gì"},{"hz":"不要","py":"bú yào","vi":"đừng; không muốn"},{"hz":"菜","py":"cài","vi":"món ăn; rau"},{"hz":"茶","py":"chá","vi":"trà"},{"hz":"唱","py":"chàng","vi":"hát"},{"hz":"超市","py":"chāo shì","vi":"siêu thị"},{"hz":"车","py":"chē","vi":"xe"},{"hz":"吃","py":"chī","vi":"ăn"},{"hz":"出租车","py":"chū zū chē","vi":"taxi"},{"hz":"穿","py":"chuān","vi":"mặc (quần áo)"},{"hz":"打电话","py":"dǎ diàn huà","vi":"gọi điện thoại"},{"hz":"大","py":"dà","vi":"to, lớn"},{"hz":"大家","py":"dà jiā","vi":"mọi người"},{"hz":"大学","py":"dà xué","vi":"đại học"},{"hz":"大学生","py":"dà xué shēng","vi":"sinh viên"},{"hz":"到","py":"dào","vi":"đến"},{"hz":"的","py":"de","vi":"của; từ nối định ngữ (đứng sau từ bổ nghĩa)"},{"hz":"第","py":"dì","vi":"thứ (đứng trước số: 第一 thứ nhất)"},{"hz":"弟弟","py":"dì di","vi":"em trai"},{"hz":"点","py":"diǎn","vi":"giờ (…giờ); điểm; chấm"},{"hz":"店","py":"diàn","vi":"cửa hàng, tiệm"},{"hz":"电话","py":"diàn huà","vi":"điện thoại"},{"hz":"电脑","py":"diàn nǎo","vi":"máy tính"},{"hz":"电视","py":"diàn shì","vi":"tivi"},{"hz":"电影","py":"diàn yǐng","vi":"phim"},{"hz":"电影院","py":"diàn yǐng yuàn","vi":"rạp chiếu phim"},{"hz":"东西","py":"dōng xi","vi":"đồ, thứ, đồ vật"},{"hz":"都","py":"dōu","vi":"đều, tất cả"},{"hz":"读","py":"dú","vi":"đọc"},{"hz":"读书","py":"dú shū","vi":"đọc sách; đi học"},{"hz":"对","py":"duì","vi":"đúng; với, đối với"},{"hz":"对不起","py":"duì bu qǐ","vi":"xin lỗi"},{"hz":"多","py":"duō","vi":"nhiều"},{"hz":"多少","py":"duō shao","vi":"bao nhiêu"},{"hz":"儿子","py":"ér zi","vi":"con trai"},{"hz":"二","py":"èr","vi":"số hai (2)"},{"hz":"饭","py":"fàn","vi":"cơm; bữa ăn"},{"hz":"饭店","py":"fàn diàn","vi":"nhà hàng; khách sạn"},{"hz":"房间","py":"fáng jiān","vi":"phòng"},{"hz":"非常","py":"fēi cháng","vi":"rất, vô cùng"},{"hz":"飞机","py":"fēi jī","vi":"máy bay"},{"hz":"分","py":"fēn","vi":"phút; chia; điểm"},{"hz":"分钟","py":"fēn zhōng","vi":"phút (khoảng thời gian)"},{"hz":"高兴","py":"gāo xìng","vi":"vui, vui mừng"},{"hz":"歌","py":"gē","vi":"bài hát"},{"hz":"哥哥","py":"gē ge","vi":"anh trai"},{"hz":"个","py":"gè","vi":"cái, người (lượng từ thông dụng nhất)"},{"hz":"给","py":"gěi","vi":"cho; đưa cho"},{"hz":"公司","py":"gōng sī","vi":"công ty"},{"hz":"工作","py":"gōng zuò","vi":"làm việc; công việc"},{"hz":"狗","py":"gǒu","vi":"con chó"},{"hz":"贵","py":"guì","vi":"đắt"},{"hz":"国","py":"guó","vi":"nước, quốc gia"},{"hz":"还","py":"hái","vi":"vẫn còn; còn (nữa)"},{"hz":"孩子","py":"hái zi","vi":"đứa trẻ, con cái"},{"hz":"汉语","py":"hàn yǔ","vi":"tiếng Hán, tiếng Trung"},{"hz":"汉字","py":"hàn zì","vi":"chữ Hán"},{"hz":"好","py":"hǎo","vi":"tốt; khỏe; được"},{"hz":"好吃","py":"hǎo chī","vi":"ngon"},{"hz":"好看","py":"hǎo kàn","vi":"đẹp (để nhìn); hay (phim, sách)"},{"hz":"好听","py":"hǎo tīng","vi":"nghe hay"},{"hz":"好玩","py":"hǎo wán","vi":"vui, thú vị"},{"hz":"号","py":"hào","vi":"ngày (trong tháng); số (thứ tự)"},{"hz":"喝","py":"hē","vi":"uống"},{"hz":"和","py":"hé","vi":"và; với"},{"hz":"很","py":"hěn","vi":"rất"},{"hz":"后","py":"hòu","vi":"sau; phía sau"},{"hz":"回","py":"huí","vi":"về; quay lại"},{"hz":"会","py":"huì","vi":"biết (làm gì nhờ đã học); sẽ"},{"hz":"火车","py":"huǒ chē","vi":"tàu hỏa"},{"hz":"鸡蛋","py":"jī dàn","vi":"trứng gà"},{"hz":"几","py":"jǐ","vi":"mấy, vài"},{"hz":"家","py":"jiā","vi":"nhà; gia đình; (lượng từ cho cửa hàng, công ty)"},{"hz":"家人","py":"jiā rén","vi":"người nhà"},{"hz":"见","py":"jiàn","vi":"gặp; thấy"},{"hz":"件","py":"jiàn","vi":"cái, chiếc (lượng từ cho áo, việc)"},{"hz":"饺子","py":"jiǎo zi","vi":"sủi cảo"},{"hz":"叫","py":"jiào","vi":"gọi; tên là"},{"hz":"姐姐","py":"jiě jie","vi":"chị gái"},{"hz":"今年","py":"jīn nián","vi":"năm nay"},{"hz":"今天","py":"jīn tiān","vi":"hôm nay"},{"hz":"九","py":"jiǔ","vi":"số chín (9)"},{"hz":"觉得","py":"jué de","vi":"thấy rằng, cảm thấy"},{"hz":"开","py":"kāi","vi":"mở; bật; lái (xe)"},{"hz":"开车","py":"kāi chē","vi":"lái xe"},{"hz":"看","py":"kàn","vi":"xem; nhìn; đọc"},{"hz":"看病","py":"kàn bìng","vi":"khám bệnh"},{"hz":"看见","py":"kàn jiàn","vi":"nhìn thấy"},{"hz":"可以","py":"kě yǐ","vi":"có thể; được phép"},{"hz":"课","py":"kè","vi":"tiết học, bài học"},{"hz":"口","py":"kǒu","vi":"miệng; (lượng từ cho thành viên gia đình)"},{"hz":"块","py":"kuài","vi":"đồng (tiền, văn nói); cục, miếng"},{"hz":"来","py":"lái","vi":"đến"},{"hz":"老师","py":"lǎo shī","vi":"giáo viên, thầy cô"},{"hz":"了","py":"le","vi":"đã, rồi (chỉ việc xong hoặc có thay đổi)"},{"hz":"冷","py":"lěng","vi":"lạnh"},{"hz":"里","py":"lǐ","vi":"bên trong"},{"hz":"两","py":"liǎng","vi":"hai (dùng trước lượng từ)"},{"hz":"零","py":"líng","vi":"số không (0)"},{"hz":"六","py":"liù","vi":"số sáu (6)"},{"hz":"妈妈","py":"mā ma","vi":"mẹ"},{"hz":"吗","py":"ma","vi":"à, không (cuối câu hỏi có/không)"},{"hz":"买","py":"mǎi","vi":"mua"},{"hz":"卖","py":"mài","vi":"bán"},{"hz":"忙","py":"máng","vi":"bận"},{"hz":"猫","py":"māo","vi":"con mèo"},{"hz":"没关系","py":"méi guān xi","vi":"không sao"},{"hz":"没事","py":"méi shì","vi":"không có chuyện gì; không sao"},{"hz":"没有","py":"méi yǒu","vi":"không có; chưa"},{"hz":"妹妹","py":"mèi mei","vi":"em gái"},{"hz":"们","py":"men","vi":"(hậu tố số nhiều: 我们 chúng tôi)"},{"hz":"米饭","py":"mǐ fàn","vi":"cơm (gạo nấu chín)"},{"hz":"面包","py":"miàn bāo","vi":"bánh mì"},{"hz":"面条","py":"miàn tiáo","vi":"mì sợi"},{"hz":"明年","py":"míng nián","vi":"năm sau"},{"hz":"明天","py":"míng tiān","vi":"ngày mai"},{"hz":"名字","py":"míng zi","vi":"tên"},{"hz":"哪","py":"nǎ","vi":"nào"},{"hz":"哪个","py":"nǎ ge","vi":"cái nào, người nào"},{"hz":"哪里","py":"nǎ lǐ","vi":"ở đâu"},{"hz":"哪儿","py":"nǎr","vi":"ở đâu"},{"hz":"哪些","py":"nǎ xiē","vi":"những cái nào"},{"hz":"那","py":"nà","vi":"đó, kia"},{"hz":"那边","py":"nà bian","vi":"phía kia"},{"hz":"那个","py":"nà ge","vi":"cái đó, cái kia"},{"hz":"那里","py":"nà li","vi":"ở đó, chỗ đó"},{"hz":"那儿","py":"nàr","vi":"ở đó"},{"hz":"那些","py":"nà xiē","vi":"những cái đó"},{"hz":"男","py":"nán","vi":"nam"},{"hz":"男朋友","py":"nán péng you","vi":"bạn trai"},{"hz":"呢","py":"ne","vi":"thì sao? (hỏi lại); đang (nhấn mạnh)"},{"hz":"能","py":"néng","vi":"có thể (có khả năng)"},{"hz":"你","py":"nǐ","vi":"bạn, anh, chị (ngôi thứ hai)"},{"hz":"你好","py":"nǐ hǎo","vi":"xin chào"},{"hz":"你们","py":"nǐ men","vi":"các bạn"},{"hz":"年","py":"nián","vi":"năm"},{"hz":"您","py":"nín","vi":"ngài, ông, bà (cách nói kính trọng)"},{"hz":"牛奶","py":"niú nǎi","vi":"sữa bò"},{"hz":"女","py":"nǚ","vi":"nữ"},{"hz":"女儿","py":"nǚ ér","vi":"con gái"},{"hz":"女朋友","py":"nǚ péng you","vi":"bạn gái"},{"hz":"女士","py":"nǚ shì","vi":"bà, cô, quý bà"},{"hz":"朋友","py":"péng you","vi":"bạn bè"},{"hz":"便宜","py":"pián yi","vi":"rẻ"},{"hz":"漂亮","py":"piào liang","vi":"đẹp"},{"hz":"苹果","py":"píng guǒ","vi":"quả táo"},{"hz":"七","py":"qī","vi":"số bảy (7)"},{"hz":"起床","py":"qǐ chuáng","vi":"ngủ dậy"},{"hz":"千","py":"qiān","vi":"nghìn"},{"hz":"前","py":"qián","vi":"trước; phía trước"},{"hz":"钱","py":"qián","vi":"tiền"},{"hz":"请","py":"qǐng","vi":"xin mời; làm ơn"},{"hz":"请问","py":"qǐng wèn","vi":"xin hỏi"},{"hz":"去","py":"qù","vi":"đi"},{"hz":"去年","py":"qù nián","vi":"năm ngoái"},{"hz":"热","py":"rè","vi":"nóng"},{"hz":"人","py":"rén","vi":"người"},{"hz":"认识","py":"rèn shi","vi":"quen biết; nhận ra"},{"hz":"日","py":"rì","vi":"ngày; mặt trời"},{"hz":"三","py":"sān","vi":"số ba (3)"},{"hz":"商店","py":"shāng diàn","vi":"cửa hàng"},{"hz":"上","py":"shàng","vi":"trên; lên"},{"hz":"上班","py":"shàng bān","vi":"đi làm"},{"hz":"上课","py":"shàng kè","vi":"vào học; lên lớp"},{"hz":"上午","py":"shàng wǔ","vi":"buổi sáng"},{"hz":"上学","py":"shàng xué","vi":"đi học"},{"hz":"少","py":"shǎo","vi":"ít"},{"hz":"谁","py":"shéi","vi":"ai"},{"hz":"什么","py":"shén me","vi":"cái gì"},{"hz":"生病","py":"shēng bìng","vi":"bị ốm"},{"hz":"十","py":"shí","vi":"số mười (10)"},{"hz":"时候","py":"shí hou","vi":"lúc, khi"},{"hz":"时间","py":"shí jiān","vi":"thời gian"},{"hz":"事","py":"shì","vi":"việc, chuyện"},{"hz":"是","py":"shì","vi":"là; đúng"},{"hz":"手机","py":"shǒu jī","vi":"điện thoại di động"},{"hz":"书","py":"shū","vi":"sách"},{"hz":"书店","py":"shū diàn","vi":"hiệu sách"},{"hz":"水","py":"shuǐ","vi":"nước"},{"hz":"水果","py":"shuǐ guǒ","vi":"hoa quả, trái cây"},{"hz":"睡","py":"shuì","vi":"ngủ"},{"hz":"睡觉","py":"shuì jiào","vi":"đi ngủ; ngủ"},{"hz":"说","py":"shuō","vi":"nói"},{"hz":"说话","py":"shuō huà","vi":"nói chuyện"},{"hz":"四","py":"sì","vi":"số bốn (4)"},{"hz":"岁","py":"suì","vi":"tuổi"},{"hz":"他","py":"tā","vi":"anh ấy, ông ấy"},{"hz":"它","py":"tā","vi":"nó (vật, con vật)"},{"hz":"她","py":"tā","vi":"cô ấy, chị ấy"},{"hz":"他们","py":"tā men","vi":"họ (nam, hoặc cả nam và nữ)"},{"hz":"它们","py":"tā men","vi":"chúng nó (vật)"},{"hz":"她们","py":"tā men","vi":"họ (toàn nữ)"},{"hz":"太","py":"tài","vi":"quá; rất"},{"hz":"天","py":"tiān","vi":"ngày; trời"},{"hz":"天气","py":"tiān qì","vi":"thời tiết"},{"hz":"听","py":"tīng","vi":"nghe"},{"hz":"听见","py":"tīng jiàn","vi":"nghe thấy"},{"hz":"同学","py":"tóng xué","vi":"bạn học"},{"hz":"外","py":"wài","vi":"bên ngoài"},{"hz":"外边","py":"wài bian","vi":"bên ngoài"},{"hz":"玩","py":"wán","vi":"chơi"},{"hz":"晚","py":"wǎn","vi":"muộn; tối"},{"hz":"晚饭","py":"wǎn fàn","vi":"bữa tối"},{"hz":"晚上","py":"wǎn shang","vi":"buổi tối"},{"hz":"喂","py":"wèi","vi":"a lô; này (khi gọi điện thoại)"},{"hz":"问","py":"wèn","vi":"hỏi"},{"hz":"问题","py":"wèn tí","vi":"câu hỏi; vấn đề"},{"hz":"我","py":"wǒ","vi":"tôi"},{"hz":"我们","py":"wǒ men","vi":"chúng tôi, chúng ta"},{"hz":"五","py":"wǔ","vi":"số năm (5)"},{"hz":"午饭","py":"wǔ fàn","vi":"bữa trưa"},{"hz":"喜欢","py":"xǐ huan","vi":"thích"},{"hz":"下","py":"xià","vi":"dưới; xuống; sau (tuần sau…)"},{"hz":"下雨","py":"xià yǔ","vi":"trời mưa"},{"hz":"下班","py":"xià bān","vi":"tan làm"},{"hz":"下课","py":"xià kè","vi":"tan học; hết giờ"},{"hz":"下午","py":"xià wǔ","vi":"buổi chiều"},{"hz":"先生","py":"xiān sheng","vi":"ông, ngài; thầy; chồng"},{"hz":"现在","py":"xiàn zài","vi":"bây giờ"},{"hz":"想","py":"xiǎng","vi":"muốn; nghĩ; nhớ"},{"hz":"小","py":"xiǎo","vi":"nhỏ, bé"},{"hz":"小朋友","py":"xiǎo péng yǒu","vi":"bé, các bạn nhỏ"},{"hz":"小时","py":"xiǎo shí","vi":"giờ, tiếng đồng hồ"},{"hz":"小学","py":"xiǎo xué","vi":"trường tiểu học"},{"hz":"小学生","py":"xiǎo xué shēng","vi":"học sinh tiểu học"},{"hz":"些","py":"xiē","vi":"một ít, một vài (lượng từ chỉ số ít không xác định)"},{"hz":"写","py":"xiě","vi":"viết"},{"hz":"谢谢","py":"xiè xie","vi":"cảm ơn"},{"hz":"新","py":"xīn","vi":"mới"},{"hz":"星期","py":"xīng qī","vi":"tuần; thứ"},{"hz":"星期日","py":"xīng qī rì","vi":"chủ nhật"},{"hz":"星期天","py":"xīng qī tiān","vi":"chủ nhật"},{"hz":"休息","py":"xiū xi","vi":"nghỉ ngơi"},{"hz":"学","py":"xué","vi":"học"},{"hz":"学生","py":"xué sheng","vi":"học sinh"},{"hz":"学习","py":"xué xí","vi":"học; học tập"},{"hz":"学校","py":"xué xiào","vi":"trường học"},{"hz":"雪","py":"xuě","vi":"tuyết"},{"hz":"要","py":"yào","vi":"muốn; cần; sẽ"},{"hz":"也","py":"yě","vi":"cũng"},{"hz":"一","py":"yī","vi":"số một (1)"},{"hz":"衣服","py":"yī fu","vi":"quần áo"},{"hz":"医生","py":"yī shēng","vi":"bác sĩ"},{"hz":"医院","py":"yī yuàn","vi":"bệnh viện"},{"hz":"一半","py":"yí bàn","vi":"một nửa"},{"hz":"一下","py":"yí xià","vi":"một chút; thử (đứng sau động từ)"},{"hz":"椅子","py":"yǐ zi","vi":"cái ghế"},{"hz":"一点","py":"yì diǎn","vi":"một chút"},{"hz":"一些","py":"yì xiē","vi":"một số, một vài"},{"hz":"有","py":"yǒu","vi":"có"},{"hz":"有的","py":"yǒu de","vi":"có (người, cái)…"},{"hz":"有点","py":"yǒu diǎn","vi":"hơi, một chút (thường nghĩa không tốt)"},{"hz":"有些","py":"yǒu xiē","vi":"một số; hơi"},{"hz":"雨","py":"yǔ","vi":"mưa"},{"hz":"元","py":"yuán","vi":"đồng, tệ (đơn vị tiền Trung Quốc)"},{"hz":"月","py":"yuè","vi":"tháng; trăng"},{"hz":"再","py":"zài","vi":"lại; nữa"},{"hz":"在","py":"zài","vi":"ở, tại; đang"},{"hz":"再见","py":"zài jiàn","vi":"tạm biệt"},{"hz":"早","py":"zǎo","vi":"sớm"},{"hz":"早饭","py":"zǎo fàn","vi":"bữa sáng"},{"hz":"早上","py":"zǎo shang","vi":"buổi sáng sớm"},{"hz":"怎么","py":"zěn me","vi":"thế nào; sao lại"},{"hz":"怎么样","py":"zěn me yàng","vi":"thế nào, ra sao"},{"hz":"找","py":"zhǎo","vi":"tìm"},{"hz":"这","py":"zhè","vi":"này, đây"},{"hz":"这边","py":"zhè biān","vi":"phía này"},{"hz":"这个","py":"zhè ge","vi":"cái này"},{"hz":"这里","py":"zhè lǐ","vi":"ở đây"},{"hz":"这儿","py":"zhèr","vi":"ở đây"},{"hz":"这些","py":"zhè xiē","vi":"những cái này"},{"hz":"真","py":"zhēn","vi":"thật, thực sự"},{"hz":"正在","py":"zhèng zài","vi":"đang (làm gì)"},{"hz":"只","py":"zhī","vi":"con (lượng từ cho động vật)"},{"hz":"知道","py":"zhī dào","vi":"biết"},{"hz":"中国","py":"zhōng guó","vi":"Trung Quốc"},{"hz":"中文","py":"zhōng wén","vi":"tiếng Trung"},{"hz":"中午","py":"zhōng wǔ","vi":"buổi trưa"},{"hz":"中学","py":"zhōng xué","vi":"trường trung học"},{"hz":"中学生","py":"zhōng xué shēng","vi":"học sinh trung học"},{"hz":"住","py":"zhù","vi":"ở, sống (ở đâu)"},{"hz":"桌子","py":"zhuō zi","vi":"cái bàn"},{"hz":"字","py":"zì","vi":"chữ"},{"hz":"昨天","py":"zuó tiān","vi":"hôm qua"},{"hz":"坐","py":"zuò","vi":"ngồi"},{"hz":"做","py":"zuò","vi":"làm"},{"hz":"做饭","py":"zuò fàn","vi":"nấu cơm"}],"sents":[{"hz":"我今天在家喝茶","py":"wǒ jīn tiān zài jiā hē chá","vi":"Hôm nay tôi uống trà ở nhà.","parts":["我","今天","在","家","喝","茶"]},{"hz":"我喜欢吃包子","py":"wǒ xǐ huan chī bāo zi","vi":"Tôi thích ăn bánh bao.","parts":["我","喜欢","吃","包子"]},{"hz":"你叫什么名字","py":"nǐ jiào shén me míng zi","vi":"Bạn tên là gì?","parts":["你","叫","什么","名字"]},{"hz":"他是老师","py":"tā shì lǎo shī","vi":"Anh ấy là giáo viên.","parts":["他","是","老师"]},{"hz":"我明天上班","py":"wǒ míng tiān shàng bān","vi":"Ngày mai tôi đi làm.","parts":["我","明天","上班"]},{"hz":"我妈妈去超市买苹果","py":"wǒ mā ma qù chāo shì mǎi píng guǒ","vi":"Mẹ tôi đi siêu thị mua táo.","parts":["我","妈妈","去","超市","买","苹果"]},{"hz":"你有手机吗","py":"nǐ yǒu shǒu jī ma","vi":"Bạn có điện thoại không?","parts":["你","有","手机","吗"]},{"hz":"我不知道","py":"wǒ bù zhī dào","vi":"Tôi không biết.","parts":["我","不","知道"]},{"hz":"她是我的朋友","py":"tā shì wǒ de péng you","vi":"Cô ấy là bạn của tôi.","parts":["她","是","我","的","朋友"]},{"hz":"昨天下雨了","py":"zuó tiān xià yǔ le","vi":"Hôm qua trời mưa.","parts":["昨天","下雨","了"]},{"hz":"我弟弟正在学中文","py":"wǒ dì di zhèng zài xué zhōng wén","vi":"Em trai tôi đang học tiếng Trung.","parts":["我","弟弟","正在","学","中文"]},{"hz":"现在几点","py":"xiàn zài jǐ diǎn","vi":"Bây giờ là mấy giờ?","parts":["现在","几","点"]},{"hz":"这个苹果多少钱","py":"zhè ge píng guǒ duō shao qián","vi":"Quả táo này bao nhiêu tiền?","parts":["这个","苹果","多少","钱"]},{"hz":"我想买一本书","py":"wǒ xiǎng mǎi yī běn shū","vi":"Tôi muốn mua một quyển sách.","parts":["我","想","买","一","本","书"]},{"hz":"我们晚上在家吃饭","py":"wǒ men wǎn shang zài jiā chī fàn","vi":"Buổi tối chúng tôi ăn cơm ở nhà.","parts":["我们","晚上","在","家","吃","饭"]},{"hz":"今天天气很冷","py":"jīn tiān tiān qì hěn lěng","vi":"Hôm nay trời rất lạnh.","parts":["今天","天气","很","冷"]},{"hz":"对不起我没有钱","py":"duì bu qǐ wǒ méi yǒu qián","vi":"Xin lỗi, tôi không có tiền.","parts":["对不起","我","没有","钱"]},{"hz":"你住在哪儿","py":"nǐ zhù zài nǎr","vi":"Bạn sống ở đâu?","parts":["你","住","在","哪儿"]},{"hz":"我女儿五岁","py":"wǒ nǚ ér wǔ suì","vi":"Con gái tôi năm tuổi.","parts":["我","女儿","五","岁"]},{"hz":"我去医院看病","py":"wǒ qù yī yuàn kàn bìng","vi":"Tôi đi bệnh viện khám bệnh.","parts":["我","去","医院","看病"]},{"hz":"你想喝什么","py":"nǐ xiǎng hē shén me","vi":"Bạn muốn uống gì?","parts":["你","想","喝","什么"]},{"hz":"他不在家","py":"tā bù zài jiā","vi":"Anh ấy không ở nhà.","parts":["他","不","在","家"]},{"hz":"我们在学校学汉语","py":"wǒ men zài xué xiào xué hàn yǔ","vi":"Chúng tôi học tiếng Trung ở trường.","parts":["我们","在","学校","学","汉语"]},{"hz":"请问医院在哪儿","py":"qǐng wèn yī yuàn zài nǎr","vi":"Xin hỏi, bệnh viện ở đâu?","parts":["请问","医院","在","哪儿"]},{"hz":"我有两个朋友","py":"wǒ yǒu liǎng gè péng you","vi":"Tôi có hai người bạn.","parts":["我","有","两","个","朋友"]},{"hz":"我星期天在家休息","py":"wǒ xīng qī tiān zài jiā xiū xi","vi":"Chủ nhật tôi nghỉ ngơi ở nhà.","parts":["我","星期天","在","家","休息"]},{"hz":"我的猫很小","py":"wǒ de māo hěn xiǎo","vi":"Con mèo của tôi rất nhỏ.","parts":["我","的","猫","很","小"]},{"hz":"我现在想睡觉","py":"wǒ xiàn zài xiǎng shuì jiào","vi":"Bây giờ tôi muốn đi ngủ.","parts":["我","现在","想","睡觉"]},{"hz":"你好吗","py":"nǐ hǎo ma","vi":"Bạn có khỏe không?","parts":["你","好","吗"]},{"hz":"我午饭吃面条","py":"wǒ wǔ fàn chī miàn tiáo","vi":"Bữa trưa tôi ăn mì.","parts":["我","午饭","吃","面条"]}],"audio":{"packs":["g1.mp3","g2.mp3","g3.mp3","g4.mp3"],"silent":"data:audio/mpeg;base64,//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV","clips":{"爱":[0,0,1920],"八":[0,1920,1824],"爸爸":[0,3744,2496],"吧":[0,6240,1824],"白天":[0,8064,2784],"百":[0,10848,1920],"半":[0,12768,1824],"包子":[0,14592,2496],"杯子":[0,17088,2592],"本":[0,19680,1824],"边":[0,21504,1728],"病":[0,23232,1824],"不":[0,25056,1728],"不客气":[0,26784,3264],"不要":[0,30048,2400],"菜":[0,32448,2016],"茶":[0,34464,1920],"唱":[0,36384,1920],"超市":[0,38304,2880],"车":[0,41184,2016],"吃":[0,43200,1920],"出租车":[0,45120,3360],"穿":[0,48480,1920],"打电话":[0,50400,3264],"大":[0,53664,1824],"大家":[0,55488,2592],"大学":[0,58080,2688],"大学生":[0,60768,3456],"到":[0,64224,1728],"的":[0,65952,1824],"第":[0,67776,1824],"弟弟":[0,69600,2400],"点":[0,72000,1920],"店":[0,73920,1824],"电话":[0,75744,2592],"电脑":[0,78336,2496],"电视":[0,80832,2784],"电影":[0,83616,2688],"电影院":[0,86304,3168],"东西":[0,89472,2592],"都":[0,92064,1728],"读":[0,93792,1824],"读书":[0,95616,2688],"对":[0,98304,1728],"对不起":[0,100032,3072],"多":[0,103104,1632],"多少":[0,104736,2592],"儿子":[0,107328,2592],"二":[0,109920,1824],"饭":[0,111744,1728],"饭店":[0,113472,2496],"房间":[0,115968,2496],"非常":[0,118464,2688],"飞机":[0,121152,2592],"分":[0,123744,1728],"分钟":[0,125472,2496],"高兴":[0,127968,2688],"歌":[0,130656,1728],"哥哥":[0,132384,2592],"个":[0,134976,1824],"给":[0,136800,1824],"公司":[0,138624,2688],"工作":[0,141312,2592],"狗":[0,143904,1728],"贵":[0,145632,1824],"国":[0,147456,1920],"还":[0,149376,1728],"孩子":[0,151104,2688],"汉语":[0,153792,2688],"汉字":[0,156480,2592],"好":[0,159072,1728],"好吃":[0,160800,2784],"好看":[0,163584,2592],"好听":[0,166176,2592],"好玩":[0,168768,2400],"号":[0,171168,1728],"喝":[0,172896,1728],"和":[0,174624,1920],"很":[0,176544,1920],"后":[0,178464,1824],"回":[0,180288,1728],"会":[0,182016,1824],"火车":[0,183840,2688],"鸡蛋":[0,186528,2592],"几":[0,189120,1920],"家":[0,191040,1824],"家人":[0,192864,2592],"见":[0,195456,1920],"件":[0,197376,1920],"饺子":[0,199296,2592],"叫":[0,201888,1824],"姐姐":[0,203712,2592],"今年":[0,206304,2688],"今天":[0,208992,2784],"九":[0,211776,1824],"觉得":[0,213600,2496],"开":[0,216096,1920],"开车":[0,218016,2880],"看":[0,220896,1920],"看病":[0,222816,2688],"看见":[1,0,2592],"可以":[1,2592,2496],"课":[1,5088,1920],"口":[1,7008,1824],"块":[1,8832,1824],"来":[1,10656,1824],"老师":[1,12480,2784],"了":[1,15264,1728],"冷":[1,16992,1920],"里":[1,18912,1824],"两":[1,20736,1824],"零":[1,22560,1824],"六":[1,24384,1824],"妈妈":[1,26208,2496],"吗":[1,28704,1824],"买":[1,30528,1824],"卖":[1,32352,1824],"忙":[1,34176,1632],"猫":[1,35808,1728],"没关系":[1,37536,3456],"没事":[1,40992,2880],"没有":[1,43872,2592],"妹妹":[1,46464,2592],"们":[1,49056,1824],"米饭":[1,50880,2688],"面包":[1,53568,2592],"面条":[1,56160,2784],"明年":[1,58944,2784],"明天":[1,61728,2880],"名字":[1,64608,2592],"哪":[1,67200,1824],"哪个":[1,69024,2784],"哪里":[1,71808,2496],"哪儿":[1,74304,1728],"哪些":[1,76032,2688],"那":[1,78720,1920],"那边":[1,80640,2592],"那个":[1,83232,2592],"那里":[1,85824,2496],"那儿":[1,88320,1920],"那些":[1,90240,2688],"男":[1,92928,1824],"男朋友":[1,94752,3264],"呢":[1,98016,1824],"能":[1,99840,1824],"你":[1,101664,1728],"你好":[1,103392,2496],"你们":[1,105888,2400],"年":[1,108288,1824],"您":[1,110112,1824],"牛奶":[1,111936,2784],"女":[1,114720,1824],"女儿":[1,116544,2208],"女朋友":[1,118752,3168],"女士":[1,121920,2880],"朋友":[1,124800,2496],"便宜":[1,127296,2592],"漂亮":[1,129888,2688],"苹果":[1,132576,2880],"七":[1,135456,2016],"起床":[1,137472,2688],"千":[1,140160,1920],"前":[1,142080,2016],"钱":[1,144096,2016],"请":[1,146112,2016],"请问":[1,148128,2688],"去":[1,150816,2016],"去年":[1,152832,2784],"热":[1,155616,1920],"人":[1,157536,1824],"认识":[1,159360,2784],"日":[1,162144,1824],"三":[1,163968,2016],"商店":[1,165984,2880],"上":[1,168864,2112],"上班":[1,170976,2784],"上课":[1,173760,2976],"上午":[1,176736,2784],"上学":[1,179520,3072],"少":[1,182592,2112],"谁":[1,184704,2016],"什么":[1,186720,2400],"生病":[1,189120,2880],"十":[1,192000,2208],"时候":[1,194208,2688],"时间":[1,196896,2784],"事":[1,199680,2016],"是":[1,201696,2016],"手机":[1,203712,2880],"书":[1,206592,2112],"书店":[1,208704,2784],"水":[1,211488,2112],"水果":[1,213600,2976],"睡":[1,216576,2016],"睡觉":[1,218592,2784],"说":[1,221376,2016],"说话":[1,223392,2784],"四":[1,226176,2112],"岁":[1,228288,2112],"他":[1,230400,1728],"它":[2,0,1728],"她":[2,1728,1728],"他们":[2,3456,2304],"它们":[2,5760,2304],"她们":[2,8064,2304],"太":[2,10368,1920],"天":[2,12288,2016],"天气":[2,14304,2880],"听":[2,17184,1920],"听见":[2,19104,2688],"同学":[2,21792,2880],"外":[2,24672,1824],"外边":[2,26496,2496],"玩":[2,28992,1824],"晚":[2,30816,1824],"晚饭":[2,32640,2592],"晚上":[2,35232,2592],"喂":[2,37824,1824],"问":[2,39648,1824],"问题":[2,41472,2688],"我":[2,44160,1728],"我们":[2,45888,2304],"五":[2,48192,1824],"午饭":[2,50016,2496],"喜欢":[2,52512,2784],"下":[2,55296,2016],"下雨":[2,57312,2880],"下班":[2,60192,2592],"下课":[2,62784,2976],"下午":[2,65760,2784],"先生":[2,68544,2784],"现在":[2,71328,2688],"想":[2,74016,2112],"小":[2,76128,2016],"小朋友":[2,78144,3264],"小时":[2,81408,2976],"小学":[2,84384,2880],"小学生":[2,87264,3552],"些":[2,90816,2016],"写":[2,92832,2112],"谢谢":[2,94944,2688],"新":[2,97632,2016],"星期":[2,99648,2880],"星期日":[2,102528,3456],"星期天":[2,105984,3360],"休息":[2,109344,2784],"学":[2,112128,2016],"学生":[2,114144,2784],"学习":[2,116928,2976],"学校":[2,119904,2880],"雪":[2,122784,2208],"要":[2,124992,1824],"也":[2,126816,1728],"一":[2,128544,1728],"衣服":[2,130272,2592],"医生":[2,132864,2592],"医院":[2,135456,2592],"一半":[2,138048,2496],"一下":[2,140544,2400],"椅子":[2,142944,2496],"一点":[2,145440,2592],"一些":[2,148032,2592],"有":[2,150624,1824],"有的":[2,152448,2400],"有点":[2,154848,2688],"有些":[2,157536,2688],"雨":[2,160224,1728],"元":[2,161952,1824],"月":[2,163776,1824],"再":[2,165600,1824],"在":[2,167424,1824],"再见":[2,169248,2592],"早":[2,171840,1728],"早饭":[2,173568,2592],"早上":[2,176160,2592],"怎么":[2,178752,2208],"怎么样":[2,180960,2688],"找":[2,183648,1728],"这":[2,185376,1824],"这边":[2,187200,2688],"这个":[2,189888,2688],"这里":[2,192576,2496],"这儿":[2,195072,1824],"这些":[2,196896,2784],"真":[2,199680,1728],"正在":[2,201408,2496],"只":[2,203904,1824],"知道":[2,205728,2400],"中国":[2,208128,2688],"中文":[2,210816,2592],"中午":[2,213408,2592],"中学":[2,216000,2880],"中学生":[2,218880,3360],"住":[2,222240,1824],"桌子":[2,224064,2592],"字":[2,226656,1824],"昨天":[2,228480,2784],"坐":[2,231264,1920],"做":[2,233184,1920],"做饭":[2,235104,2688],"我今天在家喝茶":[3,0,6240],"我喜欢吃包子":[3,6240,5088],"你叫什么名字":[3,11328,4896],"他是老师":[3,16224,3936],"我明天上班":[3,20160,4608],"我妈妈去超市买苹果":[3,24768,8064],"你有手机吗":[3,32832,4224],"我不知道":[3,37056,3552],"她是我的朋友":[3,40608,4896],"昨天下雨了":[3,45504,4704],"我弟弟正在学中文":[3,50208,6816],"现在几点":[3,57024,4320],"这个苹果多少钱":[3,61344,6144],"我想买一本书":[3,67488,5088],"我们晚上在家吃饭":[3,72576,6624],"今天天气很冷":[3,79200,5280],"对不起我没有钱":[3,84480,5472],"你住在哪儿":[3,89952,3840],"我女儿五岁":[3,93792,4224],"我去医院看病":[3,98016,5088],"你想喝什么":[3,103104,4416],"他不在家":[3,107520,3744],"我们在学校学汉语":[3,111264,6336],"请问医院在哪儿":[3,117600,5664],"我有两个朋友":[3,123264,4800],"我星期天在家休息":[3,128064,6912],"我的猫很小":[3,134976,4512],"我现在想睡觉":[3,139488,5280],"你好吗":[3,144768,2976],"我午饭吃面条":[3,147744,5664]}}};
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const hanOnly = s => String(s || "").replace(/[^一-鿿]/g, "");
+  const LS = "lpa1";
+  let st = { mode: "tu", i: { tu: 0, cau: 0 }, best: {} };
+  try { const v = JSON.parse(localStorage.getItem(LS)); if (v && v.i) st = Object.assign(st, v); } catch (e) {}
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(st)); } catch (e) {} };
+  const list = () => st.mode === "cau" ? D.sents : D.words;
+  const cur = () => { const l = list(); st.i[st.mode] = ((st.i[st.mode] % l.length) + l.length) % l.length; return l[st.i[st.mode]]; };
+
+  /* ---------- giọng mẫu: file gộp thu sẵn, cắt từng đoạn theo chỉ mục ---------- */
+  const AU = { el: new Audio(), buf: {}, wait: {}, url: {}, unlocked: false };
+  AU.el.preload = "auto";
+  const pack = i => AU.wait[i] || (AU.wait[i] = fetch("am/" + D.audio.packs[i]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => (AU.buf[i] = b)).catch(e => { delete AU.wait[i]; throw e; }));
+  D.audio.packs.forEach((p, i) => pack(i).catch(() => {}));
+  const clipUrl = t => { if (AU.url[t]) return AU.url[t]; const c = D.audio.clips[t], b = c && AU.buf[c[0]]; return b ? (AU.url[t] = URL.createObjectURL(new Blob([b.slice(c[1], c[1] + c[2])], { type: "audio/mpeg" }))) : null; };
+  const playUrl = (u, rate) => new Promise(res => {
+    const el = AU.el; el.onended = () => res(true); el.onerror = () => res(false);
+    el.src = u; el.defaultPlaybackRate = rate; el.playbackRate = rate;
+    const p = el.play(); if (p && p.catch) p.catch(() => res(false));
+  });
+  async function say(item, rate) {
+    const parts = D.audio.clips[item.hz] ? [item.hz] : item.parts;
+    if (!parts || !parts.every(t => D.audio.clips[t])) return false;
+    if (!parts.every(clipUrl)) {
+      if (!AU.unlocked) { AU.unlocked = true; AU.el.src = D.audio.silent; const p = AU.el.play(); if (p && p.catch) p.catch(() => {}); }
+      try { await Promise.all(parts.map(t => pack(D.audio.clips[t][0]))); } catch (e) { return false; }
+    }
+    for (const t of parts) if (!(await playUrl(clipUrl(t), rate))) return false;
+    AU.unlocked = true; return true;
+  }
+
+  /* ---------- chấm: nhận giọng nói của trình duyệt (Safari dùng dịch vụ của Apple) ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = { r: null, on: false, heard: "", timer: 0 };
+  function lcs(target, heard) {
+    const a = Array.from(target), b = Array.from(heard), n = a.length, m = b.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    const ok = new Array(n).fill(false); let i = n, j = m;
+    while (i > 0 && j > 0) { if (a[i - 1] === b[j - 1]) { ok[i - 1] = true; i--; j--; } else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--; }
+    return { marks: a.map((c, k) => ({ c, ok: ok[k] })), ratio: n ? dp[n][m] / n : 0 };
+  }
+  const msg = (el, text, cls) => { el.textContent = text || ""; el.className = "msg" + (cls ? " " + cls : ""); };
+  const SR_ERR = { "not-allowed": "Micro hoặc nhận giọng nói đang bị tắt cho Safari. Xem hướng dẫn ở cuối trang.", "service-not-allowed": "Máy chưa bật nhận giọng nói. Bật Đọc chính tả (hướng dẫn ở cuối trang).", "no-speech": "Chưa nghe thấy tiếng. Bấm lại rồi đọc to hơn.", "audio-capture": "Không mở được micro. Tắt app khác đang dùng micro rồi thử lại.", "network": "Nhận giọng nói cần mạng. Kiểm tra mạng rồi thử lại.", "language-not-supported": "Máy chưa hỗ trợ nhận giọng tiếng Trung." };
+  function micStart() {
+    if (!SR) { msg($("#m-mic"), "Trình duyệt này chưa chấm được. Trên iPhone hãy mở bằng Safari.", "bad"); return; }
+    if (mic.on) { try { mic.r.stop(); } catch (e) {} return; }
+    if (rec.on) recStop();
+    const r = new SR(); mic.r = r; mic.heard = ""; mic.on = true;
+    r.lang = "zh-CN"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+    r.onresult = e => { let t = ""; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; mic.heard = t; msg($("#m-mic"), "Đang nghe… " + t, "live"); };
+    r.onerror = e => { mic.err = SR_ERR[e.error] || ("Chưa chấm được (" + e.error + "). Thử lại."); };
+    r.onend = () => { clearTimeout(mic.timer); mic.on = false; $("#b-mic").textContent = "🎤 Bấm nói để chấm"; score(); };
+    mic.err = "";
+    try { r.start(); } catch (e) { mic.on = false; msg($("#m-mic"), "Chưa mở được nhận giọng nói. Thử lại.", "bad"); return; }
+    $("#b-mic").textContent = "⏹ Dừng và chấm"; msg($("#m-mic"), "Đang nghe… đọc to chữ ở trên.", "live");
+    mic.timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, 8000);
+  }
+  function score() {
+    const box = $("#res"), it = cur(), h = hanOnly(mic.heard);
+    if (!h) { box.hidden = true; msg($("#m-mic"), mic.err || "Máy chưa nghe ra chữ nào. Bấm lại rồi đọc to, rõ hơn.", "bad"); return; }
+    msg($("#m-mic"), "");
+    const s = lcs(hanOnly(it.hz), h), pct = Math.round(s.ratio * 100);
+    const key = st.mode + ":" + it.hz; st.best[key] = Math.max(st.best[key] || 0, pct); save();
+    box.hidden = false; box.replaceChildren();
+    const marks = document.createElement("div"); marks.className = "marks";
+    s.marks.forEach(m => { const sp = document.createElement("span"); sp.className = m.ok ? "ok" : "bad"; sp.textContent = m.c; marks.append(sp); });
+    const p1 = document.createElement("p"); p1.textContent = "Máy nghe được: " + mic.heard;
+    const p2 = document.createElement("p"); p2.innerHTML = "<b></b>"; p2.firstChild.textContent = "Khớp " + pct + "% số chữ" + (pct === 100 ? " 🎉" : pct >= 60 ? ". Gần đúng rồi, đọc lại chữ đỏ." : ". Nghe mẫu rồi đọc lại.");
+    box.append(marks, p1, p2); paintBest();
+  }
+
+  /* ---------- ghi âm giọng mình ---------- */
+  const rec = { on: false, mr: null, url: "", sec: 0, timer: 0 };
+  async function recStart() {
+    if (rec.on) { recStop(); return; }
+    if (mic.on) { try { mic.r.stop(); } catch (e) {} }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { msg($("#m-rec"), e && e.name === "NotAllowedError" ? "Micro đang bị chặn cho Safari. Xem hướng dẫn ở cuối trang." : "Chưa mở được micro để ghi.", "bad"); return; }
+    let mr; try { mr = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(t => t.stop()); msg($("#m-rec"), "Máy này chưa ghi âm được trong trình duyệt.", "bad"); return; }
+    const chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); clearInterval(rec.timer); rec.on = false; $("#b-rec").textContent = "⏺ Ghi âm giọng mình";
+      if (!chunks.length) { msg($("#m-rec"), "Chưa ghi được tiếng nào. Thử lại.", "bad"); return; }
+      if (rec.url) URL.revokeObjectURL(rec.url);
+      rec.url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || "audio/mp4" }));
+      $("#mine").src = rec.url; $("#playback").hidden = false; msg($("#m-rec"), "Bấm Nghe mẫu rồi nghe mình để so thanh điệu.");
+    };
+    rec.mr = mr; rec.on = true; rec.sec = 0; mr.start();
+    $("#b-rec").textContent = "⏹ Dừng ghi (0s)"; msg($("#m-rec"), "Đang ghi… đọc to rồi bấm Dừng ghi.", "live");
+    rec.timer = setInterval(() => { rec.sec++; $("#b-rec").textContent = "⏹ Dừng ghi (" + rec.sec + "s)"; if (rec.sec >= 15) recStop(); }, 1000);
+  }
+  function recStop() { if (rec.mr && rec.mr.state !== "inactive") rec.mr.stop(); }
+  async function playAB() { await say(cur(), 1); const a = $("#mine"); try { a.currentTime = 0; await a.play(); } catch (e) {} }
+
+  /* ---------- vẽ ---------- */
+  function paintBest() {
+    const l = list(), n = l.filter(it => (st.best[st.mode + ":" + it.hz] || 0) >= 80).length;
+    $("#best").textContent = "Đạt từ 80%: " + n + "/" + l.length;
+  }
+  function paint() {
+    const it = cur(), l = list();
+    document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === st.mode));
+    $("#hz").textContent = it.hz; $("#hz").classList.toggle("long", Array.from(it.hz).length > 4);
+    $("#py").textContent = it.py; $("#vi").textContent = it.vi;
+    const b = st.best[st.mode + ":" + it.hz];
+    $("#pos").textContent = (st.mode === "cau" ? "Câu " : "Từ ") + (st.i[st.mode] + 1) + "/" + l.length + (b != null ? " · tốt nhất " + b + "%" : "");
+    $("#res").hidden = true; msg($("#m-mic"), ""); msg($("#m-rec"), "");
+    $("#playback").hidden = true; if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = ""; }
+    paintBest(); save();
+  }
+  const go = d => { if (rec.on) recStop(); st.i[st.mode] += d; paint(); };
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { st.mode = b.dataset.mode; paint(); }));
+  $("#b-say").addEventListener("click", () => say(cur(), 1).then(ok => { if (!ok) msg($("#m-mic"), "Chưa phát được giọng mẫu. Kiểm tra mạng và nút gạt im lặng.", "bad"); }));
+  $("#b-slow").addEventListener("click", () => say(cur(), 0.6));
+  $("#b-mic").addEventListener("click", micStart);
+  $("#b-rec").addEventListener("click", recStart);
+  $("#b-ab").addEventListener("click", playAB);
+  $("#b-prev").addEventListener("click", () => go(-1));
+  $("#b-next").addEventListener("click", () => go(1));
+  $("#b-rand").addEventListener("click", () => { st.i[st.mode] = Math.floor(Math.random() * list().length); paint(); });
+  paint();
+  if (!SR) msg($("#m-mic"), "Trình duyệt này chưa chấm được. Trên iPhone hãy mở bằng Safari.", "bad");
+})();
+</script>
+</body>
+</html>
